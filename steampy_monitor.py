@@ -191,12 +191,15 @@ def fetch_quote(game_id: str, area: str = "cn", timeout: int = 20, retries: int 
         p, s = num(o.get("keyPrice")), int(o.get("stock") or 0)
         if p is not None and p > 0 and s > 0:
             offers.append((p, s))
-    candidates = [p for p, _ in offers]
     tx_amt = num(game.get("keyTxAmt"))
-    if tx_amt is not None and tx_amt > 0:
-        candidates.append(tx_amt)
-
-    price = min(candidates) if candidates else None
+    if offers:
+        # 挂单最低价 = 页面显示且下单实际支付的金额，最实时。
+        # keyTxAmt 是站点缓存的聚合值，可能滞后（实测某游戏缓存 17.0，实际最低挂单 18.4）。
+        price = min(p for p, _ in offers)
+    elif tx_amt is not None and tx_amt > 0:
+        price = tx_amt
+    else:
+        price = None
     stock = None
     if price is not None:
         stock = next((s for p, s in offers if abs(p - price) < 1e-6), None)
