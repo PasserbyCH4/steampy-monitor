@@ -751,19 +751,31 @@ def cmd_test_notify(args) -> int:
     return 0 if ok else 1
 
 
+def save_webhook_local(enabled: bool, url: str) -> None:
+    """推送地址写进 config.local.json（不进 Git），避免密钥/主题被提交到仓库。"""
+    data = {}
+    if LOCAL_CONFIG_FILE.exists():
+        try:
+            data = json.loads(LOCAL_CONFIG_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            data = {}
+    data.setdefault("notify", {})["webhook"] = {"enabled": enabled, "url": url}
+    LOCAL_CONFIG_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def cmd_set_push(args) -> int:
     cfg = load_config()
     n = cfg.setdefault("notify", {}).setdefault("webhook", {})
     if args.off:
         n["enabled"], n["url"] = False, ""
-        save_config(cfg)
+        save_webhook_local(False, "")
         print("已关闭 Webhook 推送")
         return 0
     url = (args.url or "").strip()
     if not url.startswith("http"):
         raise SystemExit("请提供推送地址，例如：\n  Bark(iOS):        https://api.day.app/你的key\n  PushPlus(微信):   https://www.pushplus.plus/send?token=你的token\n  企业微信机器人:   https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxx\n  钉钉机器人:       https://oapi.dingtalk.com/robot/send?access_token=xxx\n  飞书机器人:       https://open.feishu.cn/open-apis/bot/v2/hook/xxx\n  ntfy:             https://ntfy.sh/你的主题")
     n["enabled"], n["url"] = True, url
-    save_config(cfg)
+    save_webhook_local(True, url)
     print(f"已配置 Webhook 推送: {url[:48]}{'...' if len(url) > 48 else ''}")
     print("正在发送测试消息 ...")
     try:
