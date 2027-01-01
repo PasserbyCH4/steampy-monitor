@@ -1,0 +1,6 @@
+# 本机私密配置（推送地址、邮箱授权码等），绝不要提交
+config.local.json
+
+# Python
+__pycache__/
+*.pyc

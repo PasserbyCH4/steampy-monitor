@@ -1,0 +1,32 @@
+{
+  "area": "cn",
+  "interval_seconds": 300,
+  "jitter_seconds": 20,
+  "timeout_seconds": 20,
+  "retries": 3,
+  "failure_alert_minutes": 30,
+  "retention_days": 180,
+  "games": [
+    {
+      "name": "明末：渊虚之羽 豪华版",
+      "gameId": "9000929431248865763328",
+      "target": 163.0
+    }
+  ],
+  "notify": {
+    "desktop": true,
+    "sound": true,
+    "email": {
+      "enabled": false,
+      "smtp_host": "smtp.qq.com",
+      "smtp_port": 465,
+      "user": "",
+      "password": "",
+      "to": ""
+    },
+    "webhook": {
+      "enabled": false,
+      "url": ""
+    }
+  }
+}
